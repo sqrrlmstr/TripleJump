@@ -1,0 +1,8 @@
+d# Exclude source and build intermediates from the distribution archive
+src/
+.vscode/
+.git/
+**/obj/
+**/bin/
+scripts/
+README.md

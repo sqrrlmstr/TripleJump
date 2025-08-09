@@ -1,0 +1,76 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AssemblyName>TripleJump</AssemblyName>
+    <RootNamespace>TripleJump</RootNamespace>
+    <TargetFramework>net472</TargetFramework>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <Optimize>true</Optimize>
+    <DebugType>portable</DebugType>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <AppendRuntimeIdentifierToOutputPath>false</AppendRuntimeIdentifierToOutputPath>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Reference Include="BepInEx">
+      <HintPath>$(VALHEIM_DIR)\BepInEx\core\BepInEx.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+  </ItemGroup>
+
+  <!-- Prefer HarmonyX (Harmony 2 API / HarmonyLib) -->
+  <ItemGroup Condition="Exists('$(VALHEIM_DIR)\BepInEx\core\HarmonyX.dll')">
+    <Reference Include="HarmonyX">
+      <HintPath>$(VALHEIM_DIR)\BepInEx\core\HarmonyX.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+  </ItemGroup>
+
+  <!-- Some packs ship BepInEx.Harmony.dll which contains Harmony 2 API -->
+  <ItemGroup Condition="Exists('$(VALHEIM_DIR)\BepInEx\core\BepInEx.Harmony.dll')">
+    <Reference Include="BepInEx.Harmony">
+      <HintPath>$(VALHEIM_DIR)\BepInEx\core\BepInEx.Harmony.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+  </ItemGroup>
+
+  <!-- Older packs may ship 0Harmony.dll (Harmony 1). Our code expects Harmony 2 (HarmonyLib). -->
+  <ItemGroup Condition="Exists('$(VALHEIM_DIR)\BepInEx\core\0Harmony.dll')">
+    <Reference Include="0Harmony">
+      <HintPath>$(VALHEIM_DIR)\BepInEx\core\0Harmony.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+  </ItemGroup>
+
+  <ItemGroup>
+    <Reference Include="UnityEngine.CoreModule">
+      <HintPath>$(VALHEIM_DIR)\valheim_Data\Managed\UnityEngine.CoreModule.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="UnityEngine">
+      <HintPath>$(VALHEIM_DIR)\valheim_Data\Managed\UnityEngine.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="UnityEngine.PhysicsModule">
+      <HintPath>$(VALHEIM_DIR)\valheim_Data\Managed\UnityEngine.PhysicsModule.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="assembly_valheim">
+      <HintPath>$(VALHEIM_DIR)\valheim_Data\Managed\assembly_valheim.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+  </ItemGroup>
+
+  <Target Name="CheckGameAndHarmony" BeforeTargets="Build">
+    <Error Condition=" '$(VALHEIM_DIR)' == '' " Text="VALHEIM_DIR is not set. Pass -p:VALHEIM_DIR=&quot;C:\\...\\Valheim&quot; or run scripts/build.ps1 -ValheimDir &quot;C:\\...\\Valheim&quot;" />
+    <Error Condition=" !Exists('$(VALHEIM_DIR)\BepInEx\core\BepInEx.dll') " Text="BepInEx not found at $(VALHEIM_DIR)\BepInEx\core. Install BepInExPack for Valheim." />
+    <Message Text="Checking for Harmony…" Importance="high" />
+    <Error Condition=" !Exists('$(VALHEIM_DIR)\BepInEx\core\HarmonyX.dll') AND !Exists('$(VALHEIM_DIR)\BepInEx\core\BepInEx.Harmony.dll') AND !Exists('$(VALHEIM_DIR)\BepInEx\core\0Harmony.dll') " Text="Harmony not found in $(VALHEIM_DIR)\BepInEx\core. Expected HarmonyX.dll (Harmony 2). Please install/verify BepInExPack_Valheim." />
+  </Target>
+
+  <Target Name="PostBuild" AfterTargets="Build">
+    <Message Text="Copying to BepInEx plugins..." Importance="high" />
+    <Copy SourceFiles="$(TargetDir)$(AssemblyName).dll" DestinationFolder="$(VALHEIM_DIR)\BepInEx\plugins" SkipUnchangedFiles="true" Condition=" '$(VALHEIM_DIR)' != '' " />
+  </Target>
+</Project>

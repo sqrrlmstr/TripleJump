@@ -1,0 +1,17 @@
+# Build outputs
+bin/
+obj/
+*.user
+*.suo
+.vs/
+.idea/
+*.csproj.user
+*.cache
+*.tmp
+
+# VS Code
+.vscode/*.log
+
+# NuGet
+packages/
+*.nupkg
